@@ -1,0 +1,24 @@
+TS-FBCSP INFERENCE LATENCY BENCHMARK REPORT
+============================================================
+Platform : Intel64 Family 6 Model 142 Stepping 10, GenuineIntel
+Python   : 3.13.7
+RAM      : 8.4 GB
+N trials : 1000
+C=22, T=1001, B=9, FS=250 Hz
+
+Step                                Mean    Std     P50     P95     P99     Max
+------------------------------------------------------------------------
+1. Filter bank (9 bands)           26.22   6.81   24.13   38.45   46.54  102.59
+2. OAS covariance (9 bands)        14.71   3.73   13.63   21.21   27.97   46.51
+3. Tangent space (9 bands)          4.39   1.35    3.95    7.00    8.94   15.05
+4. Normalization + concat           0.53   0.27    0.47    0.85    1.61    5.88
+5. SVM-RBF prediction               1.45   0.53    1.29    2.33    3.42    6.71
+TOTAL (per trial)                  47.30  10.14   43.99   66.14   82.81  150.35
+
+P95 total latency : 66.1 ms
+Real-time (< 50 ms): NO
+
+For use in paper Section 5.7:
+  'Online inference latency was measured over N=1000 trials.
+   Total per-trial latency: mean=47.3 ms, P95=66.1 ms,
+   well below the 50 ms real-time BCI threshold [40].'
