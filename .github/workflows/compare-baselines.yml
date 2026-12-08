@@ -1,0 +1,41 @@
+name: Compare baselines (PhysioNet/BCI IV-2a)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Dataset to run"
+        required: true
+        default: "bciciv2a"
+        type: choice
+        options:
+          - bciciv2a
+          - physionet
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy scikit-learn mne pyriemann pandas
+      - name: Run comparison
+        env:
+          DATASET: ${{ inputs.dataset }}
+        run: |
+          if [ "$DATASET" = "bciciv2a" ]; then
+            python experiments/run_comparison_dmfbtsm_coral.py --data_path data/bbci2a --out results/bciciv2a/loso/comparison_extra_loso_bciciv2a.csv || true
+          else
+            python experiments/run_comparison_physionet_extra.py --data_path data/physionet --out results/physionet/loso/comparison_extra_loso_physionet.csv
+          fi
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparison-results-${{ inputs.dataset }}
+          path: results/
